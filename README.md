@@ -1,159 +1,141 @@
-# 2025 Blog
+# yichen-blog
 
-> 最新引导说明：https://www.yysuni.com/blog/readme
+> 一个"无服务器、无数据库、零成本"的个人博客系统 —— 用 GitHub 仓库当数据库，用 GitHub App 当后端 API，让你不写代码就能开始写 blog、管理 blog 内容。
 
-该项目使用 Github App 管理项目内容，请保管好后续创建的 **Private key**，不要上传到公开网上。
+fork 自 [YYsuni/2025-blog-public](https://github.com/YYsuni/2025-blog-public)，感谢原作者的优秀设计。
 
-## 1. 安装
+---
 
-使用该项目可以先不做本地开发，直接部署然后配置环境变量。具体变量名请看下列大写变量
+## ✨ 核心特性
+
+- **无需服务器**：静态托管即可（Vercel / GitHub Pages）
+- **无需数据库**：所有内容（文章/图片/配置）直接存储在 GitHub 仓库文件里
+- **无需费用**：完全依赖 GitHub 免费额度
+- **在线写作**：Markdown 编辑器 + 实时预览 + 图片管理（内容哈希去重，同图只存一份）
+- **可视化配置**：首页卡片自由开关、拖拽布局、主题色自定义
+- **版本历史**：每次发布都是一个 Git commit，内容天然有历史记录
+
+## 📦 功能一览
+
+| 模块 | 路由 | 说明 |
+|---|---|---|
+| 首页 | `/` | 卡片式布局（问候/时钟/日历/文章/社交等 11 张卡片），支持开关与拖拽编辑 |
+| 博客 | `/blog` | 列表分类筛选、Markdown 渲染、文章目录、代码高亮、点赞 |
+| 写作 | `/write` | 新建/编辑文章、图片上传与外链、封面设置、一键发布 |
+| 关于 | `/about` | 个人介绍卡片管理 |
+| 友链 | `/bloggers` | 博友卡片、头像上传 |
+| 相册 | `/pictures` | 图片墙、随机布局展示 |
+| 项目 | `/projects` | 项目展示卡片 |
+| 分享 | `/share` | 好物/资源分享卡片 |
+| 片段 | `/snippets` | 代码片段管理 |
+| 其他 | `/music` `/clock` `/live2d` `/image-toolbox` 等 | 音乐、时钟、Live2D 形象、图片工具箱 |
+| SEO | `/sitemap.xml` `/rss.xml` | 自动生成站点地图与 RSS 订阅源 |
+
+> 项目**不包含**聊天/评论功能（社交按钮仅为外链跳转），也没有用户系统 —— 只有"站长"（持有私钥的人）和"访客"两种角色。
+
+## 🛠 技术栈
+
+- **框架**：Next.js 16（App Router + Turbopack）+ React + TypeScript
+- **样式**：Tailwind CSS v4
+- **状态管理**：zustand
+- **动画**：motion/react（Framer Motion）
+- **认证**：GitHub App（jsrsasign 签发 JWT，浏览器端完成全部认证）
+
+## 🚀 快速开始
+
+### 本地开发
+
+```bash
+# 1. 安装依赖
+pnpm i
+
+# 2. 启动开发服务器（端口 2025）
+pnpm dev
+# 打开 http://localhost:2025
+```
+
+### 环境变量
+
+可以直接部署后配置环境变量，也可以直接改 [src/consts.ts](src/consts.ts)：
 
 ```ts
 export const GITHUB_CONFIG = {
-	OWNER: process.env.NEXT_PUBLIC_GITHUB_OWNER || 'yysuni',
-	REPO: process.env.NEXT_PUBLIC_GITHUB_REPO || '2025-blog-public',
+	OWNER: process.env.NEXT_PUBLIC_GITHUB_OWNER || 'yysuni',   // 你的 GitHub 用户名（一般必设）
+	REPO: process.env.NEXT_PUBLIC_GITHUB_REPO || '2025-blog-public', // 仓库名
 	BRANCH: process.env.NEXT_PUBLIC_GITHUB_BRANCH || 'main',
-	APP_ID: process.env.NEXT_PUBLIC_GITHUB_APP_ID || '-'
+	APP_ID: process.env.NEXT_PUBLIC_GITHUB_APP_ID || '-',      // GitHub App ID（必设）
+	ENCRYPT_KEY: process.env.NEXT_PUBLIC_GITHUB_ENCRYPT_KEY || 'wudishiduomejimo'
 } as const
 ```
 
-也可以自己手动先调整安装，可自行 `pnpm i`
+### 部署（以 Vercel 为例）
 
-## 2. 部署
+1. 在 Vercel 创建 Project 并 Import 本仓库，无需配置直接部署，约 60 秒完成
+2. 部署完成后进行 GitHub App 配置（见下节）
+3. 配置好环境变量后**手动再部署一次**使其生效（push 一次代码或手动创建部署均可）
 
-我这里熟悉 Vercel 部署，就以 Vercel 部署为例子。创建 Project => Import 这个项目
+### 创建 GitHub App（关键步骤）
 
-![](https://www.yysuni.com/blogs/readme/730266f17fab9717.png)
+1. GitHub 个人设置 → 最底部 **Developer Settings** → **New GitHub App**
+2. App name / Homepage URL 随意填，**Webhook 关闭**
+3. 权限只设置**仓库 Contents 的 Read & Write** 即可
+4. 创建后必须生成 **Private Key**（自动下载 `.pem` 文件，这是你在网站前端的"登录凭证"，务必保管好，不要上传到公开网上）
+5. 复制页面上的 **App ID**
+6. 切换到安装页面，**只授权当前项目仓库**
+7. 在 Vercel 设置环境变量 `NEXT_PUBLIC_GITHUB_OWNER` 和 `NEXT_PUBLIC_GITHUB_APP_ID`，重新部署
 
-无需配置，直接点部署
+详细图文教程：https://www.yysuni.com/blog/readme
 
-![](https://www.yysuni.com/blogs/readme/95dee9a69154d0d0.png)
+## 📖 使用说明
 
-大约 60 秒会部署完成，有一个直接 vercel 域名，如：https://2025-blog-public.vercel.app/
+- **写博客**：进入 `/write`，先点 **+ 号**添加图片（建议先压缩，宽度不超过 1200），再把图片拖入编辑区，写完点右上角发布。首次发布会要求导入 `.pem` 私钥文件
+- **改配置**：首页有配置入口（快捷键 `Ctrl/Cmd + L` 或 `Ctrl/Cmd + ,`），可改站点信息、颜色、社交按钮、卡片布局
+- **注意**：前端删改提示成功后，需等待 GitHub 触发的后台部署完成，再刷新页面才能看到线上内容更新
+- **编辑限制**：编辑模式下不允许修改 slug（防止旧链接失效）
+- **第一件事**：使用前请先删除示例博客内容（支持单独/批量删除）
 
-到这里部署网站已经完成了，下一步创建 Github App
+## 📂 项目结构
 
-## 3. 创建 Github App 链接仓库
-
-在 github 个人设置里面，找到最下面的 Developer Settings ，点击进入
-
-![](https://www.yysuni.com/blogs/readme/0abb3b592cbedad6.png)
-
-进入开发者页面，点击 **New Github App**
-
-*GitHub App name* 和 *Homepage URL* , 输入什么都不影响。Webhook 也关闭，不需要。
-
-![](https://www.yysuni.com/blogs/readme/71dcd9cf8ec967c0.png)
-
-只需要注意设置一个仓库 write 权限，其它不用。
-
-![](https://www.yysuni.com/blogs/readme/2be290016e56cd34.png)
-
-点击创建，谁能安装这个仓库这个选择无所谓。直接创建。
-
-![](https://www.yysuni.com/blogs/readme/aa002e6805ab2d65.png)
-
-
-### 创建密钥
-
-创建好 Github App 后会提示必须创建一个 **Private Key**，直接创建，会自动下载（不见了也不要紧，后面自己再创建再下载就行）。页面上有个 **App ID** 需要复制一下
-
-再切换到安装页面
-
-![](https://www.yysuni.com/blogs/readme/c122b1585bb7a46a.png)
-
-这里一定要只**授权当前项目**。
-
-![](https://www.yysuni.com/blogs/readme/2cf1cee3b04326f1.png)
-
-点击安装，就完成了 Github App 管理该仓库的权限设置了。下一步就是让前端知道推送那个项目，就是最开始提到的环境变量。（如果你不会设置环境变量，直接改仓库文件 `src/consts.ts` 也行。因为是公开的，所以环境变量意义也不大）
-
-直接输入这几个环境变量值就行，一般只用设置 OWNER 和 APP_ID。其它配置不用管，直接输入创建就行。
-
-![](https://www.yysuni.com/blogs/readme/c5a049d737848abf.png)
-
-设置完成后，需要手动再部署一次，让环境变量生效。
-* 可以直接 push 一次仓库代码会触发部署
-* 也可以手动选择创建一次部署
-![](https://www.yysuni.com/blogs/readme/59a802ed8d1c3a13.png)
-
-## 4. 完成
-
-现在，部署的这个网站就可以开始使用前端改内容了。比如更改一个分享内容。
-
-**提示**，网站前端页面删改完提示成功之后，你需要等待后台的部署完成，再刷新页面才能完成服务器内容的更新哦。
-
-## 5. 删除
-
-使用这个项目应该第一件事需要删除我的 blog，单独删除，批量删除已完成。
-
-## 6. 配置
-
-大部分页面右上角都会有一个编辑按钮，意味着你可以使用 **private key** 进行配置部署。
-
-### 6.1 网站配置
-
-首页有一个不显眼的配置按钮，点击就能看到现在可以配置的内容。
-
-![](https://www.yysuni.com/blogs/readme/cddb4710e08a5069.png)
-
-## 7. 写 blog
-
-写 blog 的图片管理，可能会有疑惑。图片管理推荐逻辑是先点击 **+ 号** 添加图片，（推荐先压缩好，尺寸推荐宽度不超过 1200）。然后将上传好的图片直接拖入文案编辑区，这就已经添加好了，点击右上角预览就可以看到效果。
-
-## 8. 写给非前端
-
-非前端配置内容，还是需要一个文件指引。下面写一些更细致的代码配置。
-
-### 8.1 移除 Liquid Grass
-
-进入 `src/layout/index.tsx` 文件，删除两行代码，然后提交代码到你的 github
-```tsx
-const LiquidGrass = dynamic(() => import('@/components/liquid-grass'), { ssr: false })
-// 中间省略...
-<LiquidGrass /> // 第 53 行
+```
+src/
+├── app/            # 路由层（App Router：文件夹=路由）
+│   ├── (home)/     # 首页（卡片 + 配置弹窗 + 拖拽布局）
+│   ├── write/      # 写作模块（编辑器/发布/删除）
+│   ├── blog/       # 博客（列表/详情）
+│   └── ...         # about/bloggers/pictures 等内容模块
+├── lib/            # 核心工具（github-client API 封装 / auth 认证 / blog-index）
+├── hooks/          # 自定义 hooks（use-auth / use-blog-index ...）
+├── components/     # 跨页面复用组件
+├── config/         # 站点默认配置（JSON）
+├── styles/         # 全局样式 / 主题变量 / 文章排版
+└── consts.ts       # 全局常量（GitHub 环境变量入口）
 ```
 
-![](https://www.yysuni.com/blogs/readme/f70ff3fe3a77f193.png)
+内容存储在仓库文件中：
 
-### 8.2 配置首页内容
+```
+public/blogs/
+├── index.json          # 全局博客索引
+└── <slug>/
+    ├── index.md        # 文章正文
+    ├── config.json     # 元数据（标题/标签/日期/摘要/封面等）
+    └── <sha256>.<ext>  # 图片（内容哈希命名，天然去重）
+```
 
-首页的内容现在只能前端配置一部分，所以代码更改在 `src/app/(home)` 目录，这个目录代表首页所有文件。首页的具体文件为  `src/app/(home)/page.tsx`
+## 📚 项目文档
 
- ![](https://www.yysuni.com/blogs/readme/011679cd9bf73602.png)
+更多详细文档见 [docs/](docs/) 目录：
 
-这里可以看到有很多 `Card` 文件，需要改那个首页 Card 内容就可以点入那个具体文件修改。
+| 文档 | 内容 |
+|---|---|
+| [PRD.md](docs/PRD.md) | 产品需求文档（定位/功能/验收标准） |
+| [API.md](docs/API.md) | GitHub API 调用清单与认证链路 |
+| [architecture.md](docs/architecture.md) | 架构设计与技术选型 |
+| [business-logic.md](docs/business-logic.md) | 业务逻辑规则（发布/编辑/删除/去重） |
+| [flowcharts.md](docs/flowcharts.md) | 核心流程图（Mermaid） |
+| [file-structure.md](docs/file-structure.md) | 完整文件结构说明 |
 
-比如中间的内容，为 `HiCard`，点击 `hi-card.tsx` 文件，即可更改其内容。
-
-![](https://www.yysuni.com/blogs/readme/20b0791d012163ee.png)
-
-## 9. 互助群
-
-对于完全不是**程序员**的用户，确实会对于更新代码后，如何同步，如何**合并代码**手足无措。我创建了一个 **QQ群**（加群会简单点），或者 vx 群还是 tg 群会好一点可以 issue 里面说下就行。
-
-QQ 群：[https://qm.qq.com/q/spdpenr4k2](https://qm.qq.com/q/spdpenr4k2)
-> 不好意思，之前的那个qq群ID（1021438316），不知道为啥搜不到😂
-
-微信群：刚建好了一个微信群，没有 qq 的可以用这个微信群
-![](https://www.yysuni.com/blogs/readme/343f2c62035b8e23.webp)
-
-tg 群：1月1号，才创建的 tg 群 https://t.me/public_blog_2025
-
-
-应该主要是我自己亲自帮助你们遇到问题怎么办。（后续看看有没有好心人）
-
-希望多多的非程序员加入 blogger 行列，web blog 还是很好玩的，属于自己的 blog 世界。
-
-游戏资产不一定属于你的，你只有**使用权**，但这个 blog **网站、内容、仓库一定是属于你的**
-
-#### 特殊的导航 Card
-
-因为这个 Card 是全局都在的，所以放在了 `src/components` 目录
-
-![](https://www.yysuni.com/blogs/readme/9780c38f886322fd.png)
-
-## Star History
+## ⭐ Star History
 
 <a href="https://star-history.dera.page/#YYsuni/2025-blog-public&type=date&legend=top-left">
   <picture>
