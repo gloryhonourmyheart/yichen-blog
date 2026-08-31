@@ -2,8 +2,6 @@
 
 > 一个"无服务器、无数据库、零成本"的个人博客系统 —— 用 GitHub 仓库当数据库，用 GitHub App 当后端 API，让你不写代码就能开始写 blog、管理 blog 内容。
 
-fork 自 [YYsuni/2025-blog-public](https://github.com/YYsuni/2025-blog-public)，感谢原作者的优秀设计。
-
 ---
 
 ## ✨ 核心特性
@@ -137,10 +135,10 @@ public/blogs/
 
 ## ⭐ Star History
 
-<a href="https://star-history.dera.page/#YYsuni/2025-blog-public&type=date&legend=top-left">
+<a href="https://star-history.dera.page/#gloryhonourmyheart/yichen-blog&type=date&legend=top-left">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://star-history.dera.page/svg?repos=YYsuni/2025-blog-public&type=date&theme=dark&legend=top-left" />
-    <source media="(prefers-color-scheme: light)" srcset="https://star-history.dera.page/svg?repos=YYsuni/2025-blog-public&type=date&legend=top-left" />
-    <img alt="Star History Chart" src="https://star-history.dera.page/svg?repos=YYsuni/2025-blog-public&type=date&legend=top-left" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://star-history.dera.page/svg?repos=gloryhonourmyheart/yichen-blog&type=date&theme=dark&legend=top-left" />
+    <source media="(prefers-color-scheme: light)" srcset="https://star-history.dera.page/svg?repos=gloryhonourmyheart/yichen-blog&type=date&legend=top-left" />
+    <img alt="Star History Chart" src="https://star-history.dera.page/svg?repos=gloryhonourmyheart/yichen-blog&type=date&legend=top-left" />
   </picture>
 </a>
