@@ -6,7 +6,7 @@
 
 ## ✨ 核心特性
 
-- **无需服务器**：静态托管即可（Vercel / GitHub Pages）
+- **服务端发布**：管理操作由 Next.js 服务端路由处理
 - **无需数据库**：所有内容（文章/图片/配置）直接存储在 GitHub 仓库文件里
 - **无需费用**：完全依赖 GitHub 免费额度
 - **在线写作**：Markdown 编辑器 + 实时预览 + 图片管理（内容哈希去重，同图只存一份）
@@ -29,7 +29,7 @@
 | 其他 | `/music` `/clock` `/live2d` `/image-toolbox` 等 | 音乐、时钟、Live2D 形象、图片工具箱 |
 | SEO | `/sitemap.xml` `/rss.xml` | 自动生成站点地图与 RSS 订阅源 |
 
-> 项目**不包含**聊天/评论功能（社交按钮仅为外链跳转），也没有用户系统 —— 只有"站长"（持有私钥的人）和"访客"两种角色。
+> 项目**不包含**聊天/评论功能（社交按钮仅为外链跳转），也没有用户系统 —— 只有"站长"（持有管理口令的人）和"访客"两种角色。
 
 ## 🛠 技术栈
 
@@ -37,7 +37,7 @@
 - **样式**：Tailwind CSS v4
 - **状态管理**：zustand
 - **动画**：motion/react（Framer Motion）
-- **认证**：GitHub App（jsrsasign 签发 JWT，浏览器端完成全部认证）
+- **认证**：GitHub App（服务端签名和安装令牌，浏览器使用站长会话）
 
 ## 🚀 快速开始
 
@@ -52,41 +52,28 @@ pnpm dev
 # 打开 http://localhost:2025
 ```
 
-### 环境变量
+### 本地站长登录
 
-可以直接部署后配置环境变量，也可以直接改 [src/consts.ts](src/consts.ts)：
+在 Git 忽略的 `.env.local` 中设置以下变量。两个文件路径都指向仓库外的受限目录。
 
-```ts
-export const GITHUB_CONFIG = {
-	OWNER: process.env.NEXT_PUBLIC_GITHUB_OWNER || 'yysuni',   // 你的 GitHub 用户名（一般必设）
-	REPO: process.env.NEXT_PUBLIC_GITHUB_REPO || '2025-blog-public', // 仓库名
-	BRANCH: process.env.NEXT_PUBLIC_GITHUB_BRANCH || 'main',
-	APP_ID: process.env.NEXT_PUBLIC_GITHUB_APP_ID || '-',      // GitHub App ID（必设）
-	ENCRYPT_KEY: process.env.NEXT_PUBLIC_GITHUB_ENCRYPT_KEY || 'wudishiduomejimo'
-} as const
+```dotenv
+NEXT_PUBLIC_GITHUB_OWNER=gloryhonourmyheart
+NEXT_PUBLIC_GITHUB_REPO=yichen-blog
+NEXT_PUBLIC_GITHUB_BRANCH=feat/blog-publishing-phase1
+GITHUB_APP_ID=4813721
+GITHUB_INSTALLATION_ID=158682136
+GITHUB_PRIVATE_KEY_PATH=/absolute/path/to/signing.pem
+BLOG_ADMIN_CODE_PATH=/absolute/path/to/admin-code.txt
+BLOG_ADMIN_ORIGIN=http://localhost:2025
 ```
 
-### 部署（以 Vercel 为例）
+管理口令文件存放随机生成的高强度口令。在 `/write` 点「站长登录」后输入口令。Next.js 服务端签发 GitHub App JWT，并为指定仓库获取安装令牌。浏览器通过限时 HttpOnly Cookie 使用管理接口。正式运行需要支持服务端路由和安全文件挂载的环境，以及 HTTPS 的管理端来源。
 
-1. 在 Vercel 创建 Project 并 Import 本仓库，无需配置直接部署，约 60 秒完成
-2. 部署完成后进行 GitHub App 配置（见下节）
-3. 配置好环境变量后**手动再部署一次**使其生效（push 一次代码或手动创建部署均可）
-
-### 创建 GitHub App（关键步骤）
-
-1. GitHub 个人设置 → 最底部 **Developer Settings** → **New GitHub App**
-2. App name / Homepage URL 随意填，**Webhook 关闭**
-3. 权限只设置**仓库 Contents 的 Read & Write** 即可
-4. 创建后必须生成 **Private Key**（自动下载 `.pem` 文件，这是你在网站前端的"登录凭证"，务必保管好，不要上传到公开网上）
-5. 复制页面上的 **App ID**
-6. 切换到安装页面，**只授权当前项目仓库**
-7. 在 Vercel 设置环境变量 `NEXT_PUBLIC_GITHUB_OWNER` 和 `NEXT_PUBLIC_GITHUB_APP_ID`，重新部署
-
-详细图文教程：https://www.yysuni.com/blog/readme
+读者页面从本地 `public/blogs` 加载文章。在开发分支执行 `git pull --ff-only` 同步远端发布提交，再刷新页面。
 
 ## 📖 使用说明
 
-- **写博客**：进入 `/write`，先点 **+ 号**添加图片（建议先压缩，宽度不超过 1200），再把图片拖入编辑区，写完点右上角发布。首次发布会要求导入 `.pem` 私钥文件
+- **写博客**：进入 `/write`，先点 **+ 号**添加图片（建议先压缩，宽度不超过 1200），再把图片拖入编辑区，写完点右上角发布。首次发布请使用站长管理口令登录
 - **改配置**：首页有配置入口（快捷键 `Ctrl/Cmd + L` 或 `Ctrl/Cmd + ,`），可改站点信息、颜色、社交按钮、卡片布局
 - **注意**：前端删改提示成功后，需等待 GitHub 触发的后台部署完成，再刷新页面才能看到线上内容更新
 - **编辑限制**：编辑模式下不允许修改 slug（防止旧链接失效）

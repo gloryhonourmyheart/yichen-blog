@@ -10,7 +10,5 @@ export const BLOG_SLUG_KEY = process.env.BLOG_SLUG_KEY || ''
 export const GITHUB_CONFIG = {
 	OWNER: process.env.NEXT_PUBLIC_GITHUB_OWNER || 'gloryhonourmyheart',
 	REPO: process.env.NEXT_PUBLIC_GITHUB_REPO || 'yichen-blog',
-	BRANCH: process.env.NEXT_PUBLIC_GITHUB_BRANCH || 'feat/blog-publishing-phase1',
-	APP_ID: process.env.NEXT_PUBLIC_GITHUB_APP_ID || '-',
-	ENCRYPT_KEY: process.env.NEXT_PUBLIC_GITHUB_ENCRYPT_KEY || 'wudishiduomejimo',
+	BRANCH: process.env.NEXT_PUBLIC_GITHUB_BRANCH || 'feat/blog-publishing-phase1'
 } as const

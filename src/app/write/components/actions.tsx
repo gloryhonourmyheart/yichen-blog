@@ -1,3 +1,4 @@
+import { AdminLogin } from '@/components/admin-login'
 import { motion } from 'motion/react'
 import { useRef, useState } from 'react'
 import { toast } from 'sonner'
@@ -9,15 +10,15 @@ import { usePublish } from '../hooks/use-publish'
 export function WriteActions() {
 	const { loading, mode, form, loadBlogForEdit, originalSlug, updateForm } = useWriteStore()
 	const { openPreview } = usePreviewStore()
-	const { isAuth, onChoosePrivateKey, onPublish, onDelete } = usePublish()
+	const { isAuth, onPublish, onDelete } = usePublish()
 	const [saving, setSaving] = useState(false)
-	const keyInputRef = useRef<HTMLInputElement>(null)
+	const loginDialog = useRef<HTMLDialogElement>(null)
 	const mdInputRef = useRef<HTMLInputElement>(null)
 	const router = useRouter()
 
 	const handleImportOrPublish = () => {
 		if (!isAuth) {
-			keyInputRef.current?.click()
+			loginDialog.current?.showModal()
 		} else {
 			onPublish()
 		}
@@ -34,11 +35,11 @@ export function WriteActions() {
 		}
 	}
 
-	const buttonText = isAuth ? (mode === 'edit' ? '更新' : '发布') : '导入密钥'
+	const buttonText = isAuth ? (mode === 'edit' ? '更新' : '发布') : '站长登录'
 
 	const handleDelete = () => {
 		if (!isAuth) {
-			toast.info('请先导入密钥')
+			toast.info('请先站长登录')
 			return
 		}
 		const confirmMsg = form?.title ? `确定删除《${form.title}》吗？该操作不可恢复。` : '确定删除当前文章吗？该操作不可恢复。'
@@ -68,24 +69,7 @@ export function WriteActions() {
 
 	return (
 		<>
-			<input
-				ref={keyInputRef}
-				type='file'
-				accept='.pem'
-				className='hidden'
-				onChange={async e => {
-					const input = e.currentTarget
-					const file = input.files?.[0]
-					if (!file) return
-					try {
-						await onChoosePrivateKey(file)
-					} catch (error) {
-						toast.error(error instanceof Error ? error.message : 'GitHub App 认证失败')
-					} finally {
-						input.value = ''
-					}
-				}}
-			/>
+			<AdminLogin dialogRef={loginDialog} />
 			<input ref={mdInputRef} type='file' accept='.md' className='hidden' onChange={handleMdFileChange} />
 
 			<ul className='absolute top-4 right-6 flex items-center gap-2'>

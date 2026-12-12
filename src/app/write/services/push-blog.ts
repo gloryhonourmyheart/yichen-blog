@@ -3,7 +3,6 @@
 import { toBase64Utf8, getRef, createTree, createCommit, updateRef, createBlob, type TreeItem } from '@/lib/github-client' // GitHub API 封装
 import { fileToBase64NoPrefix, hashFileSHA256 } from '@/lib/file-utils' // 文件转 Base64（不带 data: 前缀）与哈希工具
 import { prepareBlogsIndex } from '@/lib/blog-index' // 准备/更新全局博客索引 index.json
-import { getAuthToken } from '@/lib/auth' // 统一认证：拿 installation token
 import { GITHUB_CONFIG } from '@/consts' // GitHub 仓库配置（OWNER/REPO/BRANCH）
 import type { ImageItem } from '../types' // 图片项类型（url 或 file）
 import { getFileExt } from '@/lib/utils' // 取文件扩展名工具
@@ -44,13 +43,11 @@ export async function pushBlog(params: PushBlogParams): Promise<void> {
 		throw new Error('编辑模式下不支持修改 slug，请保持原 slug 不变')
 	}
 
-	// 获取认证 token（自动从全局认证状态获取：优先用缓存 token，否则用私钥现场签发）
-	const token = await getAuthToken()
 
 	// 提示进度：获取分支信息
 	toast.info('正在获取分支信息...')
-	// 拿到 main 分支当前指向的最新 commit sha（作为后续提交的父提交）
-	const refData = await getRef(token, GITHUB_CONFIG.OWNER, GITHUB_CONFIG.REPO, `heads/${GITHUB_CONFIG.BRANCH}`)
+	// 拿到 目标分支当前指向的最新 commit sha（作为后续提交的父提交）
+	const refData = await getRef(`heads/${GITHUB_CONFIG.BRANCH}`)
 	// 提取最新 commit sha
 	const latestCommitSha = refData.sha
 
@@ -112,7 +109,7 @@ export async function pushBlog(params: PushBlogParams): Promise<void> {
 				// 文件内容转 Base64（不带 data: 前缀）
 				const contentBase64 = await fileToBase64NoPrefix(img.file)
 				// 上传 blob，拿到 Git 对象 sha
-				const blobData = await createBlob(token, GITHUB_CONFIG.OWNER, GITHUB_CONFIG.REPO, contentBase64, 'base64')
+				const blobData = await createBlob(contentBase64, 'base64')
 				// 把该文件加入待提交的树条目
 				treeItems.push({
 					path,
@@ -145,7 +142,7 @@ export async function pushBlog(params: PushBlogParams): Promise<void> {
 
 	// ==================== 上传正文 index.md ====================
 	// 把替换完占位符的 markdown 转 Base64 并上传为 blob
-	const mdBlob = await createBlob(token, GITHUB_CONFIG.OWNER, GITHUB_CONFIG.REPO, toBase64Utf8(mdToUpload), 'base64')
+	const mdBlob = await createBlob(toBase64Utf8(mdToUpload), 'base64')
 	// 加入树条目：public/blogs/<slug>/index.md
 	treeItems.push({
 		path: `${basePath}/index.md`,
@@ -169,7 +166,7 @@ export async function pushBlog(params: PushBlogParams): Promise<void> {
 	}
 
 	// config 序列化后转 Base64 上传为 blob
-	const configBlob = await createBlob(token, GITHUB_CONFIG.OWNER, GITHUB_CONFIG.REPO, toBase64Utf8(JSON.stringify(config, null, 2)), 'base64')
+	const configBlob = await createBlob(toBase64Utf8(JSON.stringify(config, null, 2)), 'base64')
 	// 加入树条目：public/blogs/<slug>/config.json
 	treeItems.push({
 		path: `${basePath}/config.json`,
@@ -181,9 +178,6 @@ export async function pushBlog(params: PushBlogParams): Promise<void> {
 	// ==================== 更新全局博客索引 index.json ====================
 	// 读取现有 index.json，合并本篇文章的元数据，生成新的索引内容
 	const indexJson = await prepareBlogsIndex(
-		token,
-		GITHUB_CONFIG.OWNER,
-		GITHUB_CONFIG.REPO,
 		{
 			// 本篇文章的索引数据（与 config 内容一致）
 			slug: form.slug,
@@ -198,7 +192,7 @@ export async function pushBlog(params: PushBlogParams): Promise<void> {
 		GITHUB_CONFIG.BRANCH
 	)
 	// 新索引转 Base64 上传为 blob
-	const indexBlob = await createBlob(token, GITHUB_CONFIG.OWNER, GITHUB_CONFIG.REPO, toBase64Utf8(indexJson), 'base64')
+	const indexBlob = await createBlob(toBase64Utf8(indexJson), 'base64')
 	// 加入树条目：public/blogs/index.json（全局索引，供列表页快速读取）
 	treeItems.push({
 		path: 'public/blogs/index.json',
@@ -211,19 +205,19 @@ export async function pushBlog(params: PushBlogParams): Promise<void> {
 	// 提示进度
 	toast.info('正在创建文件树...')
 	// 基于最新 commit 的树，叠加本次变更的文件，生成新树
-	const treeData = await createTree(token, GITHUB_CONFIG.OWNER, GITHUB_CONFIG.REPO, treeItems, latestCommitSha)
+	const treeData = await createTree(treeItems, latestCommitSha)
 
 	// ==================== 创建 commit ====================
 	// 提示进度
 	toast.info('正在创建提交...')
 	// 创建提交：新树 + 父提交指向最新 commit
-	const commitData = await createCommit(token, GITHUB_CONFIG.OWNER, GITHUB_CONFIG.REPO, commitMessage, treeData.sha, [latestCommitSha])
+	const commitData = await createCommit(commitMessage, treeData.sha, [latestCommitSha])
 
 	// ==================== 更新分支引用 ====================
 	// 提示进度
 	toast.info('正在更新分支...')
-	// 把 main 分支指针移动到新 commit（这一步完成后改动才真正生效）
-	await updateRef(token, GITHUB_CONFIG.OWNER, GITHUB_CONFIG.REPO, `heads/${GITHUB_CONFIG.BRANCH}`, commitData.sha)
+	// 把 目标分支指针移动到新 commit（这一步完成后改动才真正生效）
+	await updateRef(`heads/${GITHUB_CONFIG.BRANCH}`, commitData.sha)
 
 	// 全部完成，提示成功
 	toast.success('发布成功！')

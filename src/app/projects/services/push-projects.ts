@@ -1,6 +1,5 @@
 import { toBase64Utf8, getRef, createTree, createCommit, updateRef, createBlob, type TreeItem } from '@/lib/github-client'
 import { fileToBase64NoPrefix, hashFileSHA256 } from '@/lib/file-utils'
-import { getAuthToken } from '@/lib/auth'
 import { GITHUB_CONFIG } from '@/consts'
 import type { Project } from '../components/project-card'
 import type { ImageItem } from '../components/image-upload-dialog'
@@ -15,10 +14,8 @@ export type PushProjectsParams = {
 export async function pushProjects(params: PushProjectsParams): Promise<void> {
 	const { projects, imageItems } = params
 
-	const token = await getAuthToken()
-
 	toast.info('正在获取分支信息...')
-	const refData = await getRef(token, GITHUB_CONFIG.OWNER, GITHUB_CONFIG.REPO, `heads/${GITHUB_CONFIG.BRANCH}`)
+	const refData = await getRef(`heads/${GITHUB_CONFIG.BRANCH}`)
 	const latestCommitSha = refData.sha
 
 	const commitMessage = `更新项目列表`
@@ -41,7 +38,7 @@ export async function pushProjects(params: PushProjectsParams): Promise<void> {
 				if (!uploadedHashes.has(hash)) {
 					const path = `public/images/project/${filename}`
 					const contentBase64 = await fileToBase64NoPrefix(imageItem.file)
-					const blobData = await createBlob(token, GITHUB_CONFIG.OWNER, GITHUB_CONFIG.REPO, contentBase64, 'base64')
+					const blobData = await createBlob(contentBase64, 'base64')
 					treeItems.push({
 						path,
 						mode: '100644',
@@ -57,7 +54,7 @@ export async function pushProjects(params: PushProjectsParams): Promise<void> {
 	}
 
 	const projectsJson = JSON.stringify(updatedProjects, null, '\t')
-	const projectsBlob = await createBlob(token, GITHUB_CONFIG.OWNER, GITHUB_CONFIG.REPO, toBase64Utf8(projectsJson), 'base64')
+	const projectsBlob = await createBlob(toBase64Utf8(projectsJson), 'base64')
 	treeItems.push({
 		path: 'src/app/projects/list.json',
 		mode: '100644',
@@ -66,13 +63,13 @@ export async function pushProjects(params: PushProjectsParams): Promise<void> {
 	})
 
 	toast.info('正在创建文件树...')
-	const treeData = await createTree(token, GITHUB_CONFIG.OWNER, GITHUB_CONFIG.REPO, treeItems, latestCommitSha)
+	const treeData = await createTree(treeItems, latestCommitSha)
 
 	toast.info('正在创建提交...')
-	const commitData = await createCommit(token, GITHUB_CONFIG.OWNER, GITHUB_CONFIG.REPO, commitMessage, treeData.sha, [latestCommitSha])
+	const commitData = await createCommit(commitMessage, treeData.sha, [latestCommitSha])
 
 	toast.info('正在更新分支...')
-	await updateRef(token, GITHUB_CONFIG.OWNER, GITHUB_CONFIG.REPO, `heads/${GITHUB_CONFIG.BRANCH}`, commitData.sha)
+	await updateRef(`heads/${GITHUB_CONFIG.BRANCH}`, commitData.sha)
 
 	toast.success('发布成功！')
 }
