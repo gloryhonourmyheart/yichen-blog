@@ -66,7 +66,7 @@ export default function Page() {
 	const handleChoosePrivateKey = async (file: File) => {
 		try {
 			const text = await file.text()
-			setPrivateKey(text)
+			await setPrivateKey(text)
 			// 选择文件后自动保存
 			await handleSave()
 		} catch (error) {

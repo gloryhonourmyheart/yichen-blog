@@ -289,7 +289,7 @@ export default function BlogPage() {
 		async (file: File) => {
 			try {
 				const pem = await readFileAsText(file)
-				setPrivateKey(pem)
+				await setPrivateKey(pem)
 				toast.success('密钥导入成功，请再次点击保存')
 			} catch (error) {
 				console.error(error)

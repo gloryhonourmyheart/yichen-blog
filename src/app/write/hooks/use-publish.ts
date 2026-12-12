@@ -13,7 +13,7 @@ export function usePublish() {
 	const onChoosePrivateKey = useCallback(
 		async (file: File) => {
 			const pem = await readFileAsText(file)
-			setPrivateKey(pem)
+			await setPrivateKey(pem)
 		},
 		[setPrivateKey]
 	)

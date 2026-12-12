@@ -74,9 +74,16 @@ export function WriteActions() {
 				accept='.pem'
 				className='hidden'
 				onChange={async e => {
-					const f = e.target.files?.[0]
-					if (f) await onChoosePrivateKey(f)
-					if (e.currentTarget) e.currentTarget.value = ''
+					const input = e.currentTarget
+					const file = input.files?.[0]
+					if (!file) return
+					try {
+						await onChoosePrivateKey(file)
+					} catch (error) {
+						toast.error(error instanceof Error ? error.message : 'GitHub App 认证失败')
+					} finally {
+						input.value = ''
+					}
 				}}
 			/>
 			<input ref={mdInputRef} type='file' accept='.md' className='hidden' onChange={handleMdFileChange} />

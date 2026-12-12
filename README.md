@@ -133,7 +133,7 @@ public/blogs/
 | [flowcharts.md](docs/flowcharts.md) | 核心流程图（Mermaid） |
 | [file-structure.md](docs/file-structure.md) | 完整文件结构说明 |
 
-## ⭐ Star History
+<!-- ## ⭐ Star History
 
 <a href="https://star-history.dera.page/#gloryhonourmyheart/yichen-blog&type=date&legend=top-left">
   <picture>
@@ -141,4 +141,4 @@ public/blogs/
     <source media="(prefers-color-scheme: light)" srcset="https://star-history.dera.page/svg?repos=gloryhonourmyheart/yichen-blog&type=date&legend=top-left" />
     <img alt="Star History Chart" src="https://star-history.dera.page/svg?repos=gloryhonourmyheart/yichen-blog&type=date&legend=top-left" />
   </picture>
-</a>
+</a> -->

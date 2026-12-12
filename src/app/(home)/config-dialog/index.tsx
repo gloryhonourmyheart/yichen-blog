@@ -82,7 +82,7 @@ export default function ConfigDialog({ open, onClose }: ConfigDialogProps) {
 	const handleChoosePrivateKey = async (file: File) => {
 		try {
 			const text = await file.text()
-			setPrivateKey(text)
+			await setPrivateKey(text)
 			await handleSave()
 		} catch (error) {
 			console.error('Failed to read private key:', error)

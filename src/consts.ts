@@ -8,9 +8,9 @@ export const BLOG_SLUG_KEY = process.env.BLOG_SLUG_KEY || ''
  * GitHub 仓库配置
  */
 export const GITHUB_CONFIG = {
-	OWNER: process.env.NEXT_PUBLIC_GITHUB_OWNER || 'yysuni',
-	REPO: process.env.NEXT_PUBLIC_GITHUB_REPO || '2025-blog-public',
-	BRANCH: process.env.NEXT_PUBLIC_GITHUB_BRANCH || 'main',
+	OWNER: process.env.NEXT_PUBLIC_GITHUB_OWNER || 'gloryhonourmyheart',
+	REPO: process.env.NEXT_PUBLIC_GITHUB_REPO || 'yichen-blog',
+	BRANCH: process.env.NEXT_PUBLIC_GITHUB_BRANCH || 'feat/blog-publishing-phase1',
 	APP_ID: process.env.NEXT_PUBLIC_GITHUB_APP_ID || '-',
 	ENCRYPT_KEY: process.env.NEXT_PUBLIC_GITHUB_ENCRYPT_KEY || 'wudishiduomejimo',
 } as const
