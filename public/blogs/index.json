@@ -1,5 +1,15 @@
 [
   {
+    "slug": "app-web-publish-check-20261213",
+    "title": "GitHub App 图文发布验收",
+    "tags": [],
+    "date": "2026-12-13T12:01",
+    "summary": "",
+    "cover": "/blogs/app-web-publish-check-20261213/413b98caca37e136.png",
+    "hidden": false,
+    "category": ""
+  },
+  {
     "slug": "phase1-publish-check-20261213",
     "title": "第一阶段发布验收",
     "tags": [
@@ -9,16 +19,6 @@
     "summary": "验证文章、封面和正文图片。",
     "cover": "/blogs/phase1-publish-check-20261213/413b98caca37e136.png",
     "category": "测试"
-  },
-  {
-    "slug": "app-web-publish-check-20261213",
-    "title": "GitHub App 图文发布验收",
-    "tags": [],
-    "date": "2026-12-13T01:39",
-    "summary": "",
-    "cover": "/blogs/app-web-publish-check-20261213/413b98caca37e136.png",
-    "hidden": false,
-    "category": ""
   },
   {
     "slug": "ai-canvas-game",
